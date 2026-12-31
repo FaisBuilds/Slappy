@@ -1,5 +1,6 @@
 type SoundPool = {
   getNext: () => string
+  add: (path: string) => void
 }
 
 function shuffleArray(array: string[]): string[] {
@@ -14,19 +15,20 @@ function shuffleArray(array: string[]): string[] {
   return shuffled
 }
 
-export function createSoundPool(paths: string[]): SoundPool {
-  if (paths.length === 0) {
+export function createSoundPool(initialPaths: string[]): SoundPool {
+  if (initialPaths.length === 0) {
     throw new Error('Sound pool requires at least one sound path')
   }
 
+  const allPaths = [...new Set(initialPaths)]
   let queue: string[] = []
   let lastPlayed: string | null = null
 
   const refillQueue = () => {
-    const shuffled = shuffleArray(paths)
+    const shuffled = shuffleArray(allPaths)
 
     if (
-      paths.length > 1 &&
+      allPaths.length > 1 &&
       lastPlayed &&
       shuffled[0] === lastPlayed
     ) {
@@ -48,6 +50,13 @@ export function createSoundPool(paths: string[]): SoundPool {
   refillQueue()
 
   return {
+    add(path: string) {
+      if (allPaths.includes(path)) return
+      allPaths.push(path)
+      const insertAt = Math.floor(Math.random() * (queue.length + 1))
+      queue.splice(insertAt, 0, path)
+    },
+
     getNext() {
       if (queue.length === 0) {
         refillQueue()
@@ -56,7 +65,7 @@ export function createSoundPool(paths: string[]): SoundPool {
       const nextSound = queue.shift()
 
       if (!nextSound) {
-        return paths[0]
+        return allPaths[0]
       }
 
       lastPlayed = nextSound

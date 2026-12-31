@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
 
-const nextConfig = {
-  output: 'export',
+const nextConfig: NextConfig = {
+  output: "export",
   images: {
-    unoptimized: true,  // Add this line
+    unoptimized: true,
   },
 };
-
-module.exports = nextConfig;
 
 export default nextConfig;
